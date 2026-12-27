@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fh-target</title>
+<style>
+/* A hairline arc around the eye, the icons just outside it. Scrolling turns the icons; the chosen one is always at three o'clock, where the arc is gold. */
+@font-face{font-family:"Spectral";src:url("./fonts/Spectral-Regular.ttf") format("truetype")}
+:root{--gold:#dfc17b;--text:#f2ead9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:min(1.4815vh,.8334vw)}
+html,body{height:100%;overflow:hidden;background:transparent;user-select:none;pointer-events:none;color:var(--text);font-family:"Spectral",Georgia,serif}
+#root{position:fixed;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .1s}
+#root.on{opacity:1}
+#eye{position:absolute;width:1.5rem;height:1.5rem;left:-.75rem;top:-.75rem;overflow:visible;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7;filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.7));transition:opacity .15s,stroke .15s}
+.hot #eye{stroke:var(--gold);opacity:1}
+/* open on the left, so it never closes in on what you look at */
+#dial{position:absolute;width:8rem;height:8rem;left:-4rem;top:-4rem;overflow:visible;fill:none;stroke-linecap:round;opacity:0;transform:scale(.85);transition:opacity .15s,transform .2s cubic-bezier(.2,.7,.2,1)}
+.hot #dial{opacity:1;transform:none}
+.opt{position:absolute;left:0;top:0;height:0;display:flex;align-items:center;white-space:nowrap;transform-origin:0 0;will-change:transform,opacity;filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.icon{flex:none;width:1.4rem;height:1.4rem;margin-left:-.7rem;display:grid;place-items:center;transition:color .12s}
+.icon svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon b{width:.4rem;height:.4rem;border-radius:50%;background:currentColor}
+/* only the chosen action says its name */
+.name,.key{opacity:0;transition:opacity .12s}
+.name{margin-left:.55rem;max-width:19rem;overflow:hidden;text-overflow:ellipsis;font-size:1.15rem;line-height:1.5rem}
+.key{flex:none;margin-left:.6rem;min-width:1.3rem;padding:0 .3rem;height:1.3rem;display:grid;place-items:center;border:1px solid rgba(223,193,123,.7);border-radius:.25rem;font-size:.85rem;line-height:1;color:var(--gold);background:rgba(12,11,10,.45)}
+.chosen .icon{color:var(--gold)}
+.chosen .name,.chosen .key{opacity:1}
+</style>
+</head>
+<body>
+<div id="root">
+  <svg id="dial" viewBox="-64 -64 128 128" aria-hidden="true">
+    <defs><linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="-52" x2="0" y2="52"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="open" maskUnits="userSpaceOnUse" x="-64" y="-64" width="128" height="128"><path d="M0-64H64V64H0Z" fill="url(#fade)"/></mask></defs>
+    <g mask="url(#open)">
+      <path d="M0-52A52 52 0 0 1 0 52" stroke="#000" stroke-opacity=".4" stroke-width="3.2"/>
+      <path d="M0-52A52 52 0 0 1 0 52" stroke="#f2ead9" stroke-opacity=".6" stroke-width="1.2"/>
+    </g>
+    <path d="M51.29-8.57A52 52 0 0 1 51.29 8.57" stroke="#dfc17b" stroke-width="2.6"/>
+  </svg>
+  <svg id="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.3-4.3 5.7-6.5 10-6.5s7.7 2.2 10 6.5c-2.3 4.3-5.7 6.5-10 6.5S4.3 16.3 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+  <div id="list"></div>
+</div>
+<script src="./icons.js"></script>
+<script>
+"use strict";
+const $=(id)=>document.getElementById(id),root=$("root"),list=$("list");
+const send=(name)=>{try{callEvent(name,"{}");}catch(_){}};
+const STEP=28,R=4.6,SHOWN=2;   // degrees between two actions, how far out the icons sit in rem, how many show on each side
+const EASE=70;                 // ms: how quickly the ring settles
+// Windows with its animations off does not stop the ring: it only moves when you scroll, and the turn shows which way you went.
+let nodes=[],listed="",pos=0,goal=0,open=0,last=0,frame=0;
+
+// Where action i sits, in steps from the chosen place. Each action is there once: it leaves at one end of the range while it comes in at the other.
+function place(i,at,n){
+  const low=-(Math.floor((n-1)/2)+.5),d=((i-at-low)%n+n)%n+low;
+  return {d,edge:n<2?1:Math.min(1,2*Math.min(d-low,low+n-d))};
+}
+function paint(){
+  const n=nodes.length;
+  nodes.forEach((el,i)=>{
+    const {d,edge}=place(i,pos,n),far=Math.abs(d),a=d*STEP*open*Math.PI/180;
+    const seen=Math.max(0,Math.min(1,SHOWN+1-far))*edge*open;
+    el.style.opacity=(seen*(1-Math.min(far,3)*.25)).toFixed(3);
+    el.style.transform=`translate(${(Math.cos(a)*R).toFixed(3)}rem,${(Math.sin(a)*R).toFixed(3)}rem) scale(${(1-Math.min(far,3)*.08).toFixed(3)})`;
+    el.classList.toggle("chosen",far<.5);
+  });
+}
+function step(now){
+  const dt=Math.min(50,now-last),k=1-Math.exp(-dt/EASE);
+  last=now;pos+=(goal-pos)*k;open+=(1-open)*k;
+  const still=Math.abs(goal-pos)<.002&&open>.998;
+  if(still){pos=goal;open=1;}
+  paint();
+  frame=still?0:requestAnimationFrame(step);
+}
+function move(){if(!frame){last=performance.now();frame=requestAnimationFrame(step);}}
+
+addEventListener("state",(e)=>{
+  const s=e.detail||{},items=s.options||[],n=items.length;
+  root.className=[s.active?"on":"",n?"hot":""].join(" ").trim();
+  const pick=s.pick||"F",key=n?pick+JSON.stringify(items.map((o)=>[o.key,o.label,o.icon])):"";
+  if(key!==listed){
+    const fresh=listed==="";
+    listed=key;
+    nodes=items.map((o)=>{
+      const el=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("span"),f=document.createElement("span");
+      el.className="opt";icon.className="icon";name.className="name";f.className="key";
+      icon.innerHTML=Object.hasOwn(ICONS,o.icon)?`<svg viewBox="0 0 24 24">${ICONS[o.icon]}</svg>`:"<b></b>";
+      name.textContent=o.label;f.textContent=pick;el.append(icon,name,f);
+      return el;
+    });
+    list.replaceChildren(...nodes);
+    pos=goal=s.turn||0;
+    if(fresh)open=0;   // something new under the eye: the actions fan out along the ring
+    paint();
+  }
+  goal=s.turn||0;
+  if(n)move();
+});
+send("ready");
+</script>
+</body>
+</html>

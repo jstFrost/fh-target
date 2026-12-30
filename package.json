@@ -1,6 +1,6 @@
 {
   "name": "fh-target",
-  "version": "2.4.0",
+  "version": "2.4.3",
   "author": "FrostHub",
   "description": "Interaction targeting for ArcaneMP: look at players, NPCs, creatures, characters, objects, game props or zones and pick an action. Client-side options, plus server-checked options that can be kept for a group.",
   "license": "MIT",
@@ -34,6 +34,7 @@
       "list"
     ],
     "resourceDependencies": [
+      { "name": "afk-adminmenu", "version": "1.0.0", "optional": true },
       {
         "name": "hmp-core",
         "version": "0.13.0",

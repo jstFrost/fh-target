@@ -114,7 +114,8 @@
     try { view = Web.createView(UI_URL, { visible: false }); } catch (error) { console.error(`[fh-target] view failed: ${error && error.message}`); return; }
     Web.on(view, "ready", () => { ready = true; lastState = ""; push(); });
   }
-  const labelOf = (key) => { try { return Key.getLabel(key) || key.toUpperCase(); } catch (_) { return key.toUpperCase(); } };
+  // What the keyboard prints on a key, when that is a Latin letter; else (Greek, Russian...) the key's own name, which those keyboards carry too.
+  const labelOf = (key) => { let printed = ""; try { printed = String(Key.getLabel(key) || "").trim(); } catch (_) {} return printed && printed !== "?" && !/[^\u0020-\u024f\u1e00-\u1eff]/.test(printed) ? printed : key.toUpperCase(); };
   function push() {
     if (view === null || !ready) return;
     const state = {

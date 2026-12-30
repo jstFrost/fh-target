@@ -1,6 +1,6 @@
 # fh-target
 
-> **Version 2.4.0.** Feedback and bug reports are welcome: open an issue or write on [Discord](https://discord.gg/85mqp5gXMh).
+> **Version 2.4.3.** Feedback and bug reports are welcome: open an issue or write on [Discord](https://discord.gg/85mqp5gXMh).
 
 Interaction targeting for [ArcaneMP](https://docs.arcane.mp/) servers: look at a player, an NPC, a creature, an object, a piece of
 the game's world or a zone, and pick what to do with it. If you know `ox_target` from FiveM, it is the same idea.
@@ -26,7 +26,7 @@ a job...) and staff get a ready-made "player info" action.
 | `keys.hold` | `"lalt"` | Eye on while held. `""` for none |
 | `keys.select` | `"f"` | Picks the highlighted action |
 | `range` | `600` | How far the eye looks, in cm (200 to 1000) |
-| `staffInfo` | `true` | The staff "player info" action (needs `hmp-core`) |
+| `staffInfo` | `true` | The staff "player info" action (needs `hmp-core` or `afk-adminmenu`) |
 
 Key names are the ones ArcaneMP's `Key.bind` takes.
 
@@ -67,7 +67,7 @@ offered on players who are invisible, hidden from you or in another virtual worl
 ## Icons
 
 `hand` `box` `bag` `coins` `key` `door` `search` `eye` `info` `talk` `scroll` `book` `pen` `wand` `potion` `cauldron` `broom` `hat` `owl`
-`star` `moon` `heart` `shield` `store` `chair` `bed` `food` `apple` `beer` `tea`
+`star` `moon` `heart` `shield` `store` `chair` `bed` `doze` `slump` `food` `apple` `beer` `tea`
 
 One drawing style, 24 x 24 line icons. To add one, write its SVG shapes under a new name in `dist/icons.js`.
 
@@ -114,7 +114,7 @@ The server checks that the target exists, is in range and in the same virtual wo
 Without `hmp-core` nobody is in a group, so an option with `restricted` is offered to nobody and the server log says so: decide in
 `canInteract` instead.
 
-Built in: **Staff: player info** on other players, for group `admin` grade 1 (`staffInfo` in the settings).
+Built in: **Staff: player info** on other players, for group `admin` grade 1, or staff of `afk-adminmenu` with the permission `view` (`staffInfo` in the settings).
 
 ## Notes
 

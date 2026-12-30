@@ -19,7 +19,7 @@ const soft = (name) => { try { const found = Imports.get(name); return found && 
 const DEFAULTS = {
   keys: { toggle: "mouse4", hold: "lalt", select: "f" },   // names as in Key.bind; toggle or hold may be "" for none
   range: 600,          // how far the eye looks, in cm (200-1000)
-  staffInfo: true,     // the built-in "Staff: player info" option (needs hmp-core)
+  staffInfo: true,     // the built-in "Staff: player info" option (needs hmp-core or afk-adminmenu)
 };
 function readSettings() {
   const file = path.join(process.cwd(), "data", "fh-target.json");
@@ -271,8 +271,14 @@ const shownId = (player) => {
     return n;
   } catch (_) { return player.id; }
 };
-if (settings.staffInfo && soft("hmp-core")) api.addGlobalPlayer([{
-  name: "fh-target-staff-info", label: "Staff: player info", icon: "info", distance: 600, restricted: { group: "admin", grade: 1 },
+// The admin group of hmp-core, or whoever may see the players in afk-adminmenu.
+async function seesInfo(player) {
+  const core = soft("hmp-core"), menu = soft("afk-adminmenu");
+  try { if (core && await core.groups.has(player, "admin", 1)) return true; } catch (_) {}
+  try { return Boolean(menu) && await menu.admin.can(player, "view") === true; } catch (_) { return false; }
+}
+if (settings.staffInfo && (soft("hmp-core") || soft("afk-adminmenu"))) api.addGlobalPlayer([{
+  name: "fh-target-staff-info", label: "Staff: player info", icon: "info", distance: 600, canInteract: ({ player }) => seesInfo(player),
   onSelect: ({ player, entity, distance }) => {
     let name = "";
     try { name = soft("hmp-core").sessions.get(entity).character.name; } catch (_) {}
